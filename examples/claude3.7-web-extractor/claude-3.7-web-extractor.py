@@ -36,7 +36,7 @@ def search_google(query):
 
 def select_urls_with_claude(company, objective, serp_results):
     """
-    Use Claude 3.7 Sonnet to select URLs from SERP results.
+    Use Claude Sonnet to select URLs from SERP results.
     Returns a list of URLs.
     """
     try:
@@ -63,8 +63,8 @@ def select_urls_with_claude(company, objective, serp_results):
         }
         
         payload = {
-            "model": "claude-3-7-sonnet-20250219",
-            "max_tokens": 1000,
+            "model": "claude-sonnet-5-6",
+            "max_tokens": 8000,
             "messages": [
                 {"role": "user", "content": prompt}
             ]
@@ -77,7 +77,10 @@ def select_urls_with_claude(company, objective, serp_results):
         )
         
         response_data = response.json()
-        cleaned_response = response_data.get("content", [{}])[0].get("text", "")
+        cleaned_response = next(
+            (block["text"] for block in response_data.get("content", []) if block.get("type") == "text"),
+            "",
+        )
 
         # Clean the response text
         if cleaned_response.startswith('```'):

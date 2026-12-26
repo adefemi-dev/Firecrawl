@@ -1,6 +1,6 @@
 # Apartment Finder CLI
 
-A command-line tool that uses Firecrawl's Deep Research API and Anthropic's Claude 3.7 to find and analyze apartment listings based on your preferences.
+A command-line tool that uses Firecrawl's Deep Research API and Anthropic's Claude to find and analyze apartment listings based on your preferences.
 
 ## Features
 

@@ -34,6 +34,10 @@ if not FIRECRAWL_API_KEY or not ANTHROPIC_API_KEY:
 firecrawl = FirecrawlApp(api_key=FIRECRAWL_API_KEY)
 claude = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
 
+# Newer Claude models can return a thinking block before the answer, so pick the text by type.
+def response_text(message):
+    return next((block.text for block in message.content if block.type == "text"), "")
+
 def get_user_preferences():
     """Get apartment search preferences from user input"""
     print(f"\n{Colors.BOLD}{Colors.CYAN}=== Apartment Finder ==={Colors.RESET}")
@@ -179,16 +183,15 @@ def analyze_with_claude(research_results: Dict[str, Any], user_prefs: Dict[str, 
     
     # Call Claude API
     response = claude.messages.create(
-        model="claude-3-7-sonnet-20250219",
-        max_tokens=4000,
-        temperature=0,
+        model="claude-sonnet-5-6",
+        max_tokens=8000,
         system=system_prompt,
         messages=[{"role": "user", "content": user_message}]
     )
     
     # Extract and parse JSON from response with better error handling
     try:
-        content = response.content[0].text
+        content = response_text(response)
         
         # Clean the content - strip markdown formatting or text before/after JSON
         content = content.strip()

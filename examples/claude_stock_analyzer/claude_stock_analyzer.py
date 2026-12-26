@@ -27,6 +27,11 @@ e2b_api_key = os.getenv("E2B_API_KEY")
 # Initialize the FirecrawlApp and Anthropic client
 app = FirecrawlApp(api_key=firecrawl_api_key)
 client = anthropic.Anthropic(api_key=anthropic_api_key)
+
+# Newer Claude models can return a thinking block before the answer, so pick the text by type.
+def response_text(message):
+    return next((block.text for block in message.content if block.type == "text"), "")
+
 sandbox = Sandbox(api_key=e2b_api_key)
 
 # Find the relevant stock pages via map
@@ -125,9 +130,8 @@ Stock Information:
         print(f"{Colors.YELLOW}Analyzing stock information with LLM...{Colors.RESET}")
         analyze_prompt += f"\n\nStart JSON:\n"
         completion = client.messages.create(
-            model="claude-3-5-sonnet-20240620",
-            max_tokens=1000,
-            temperature=0,
+            model="claude-sonnet-5-6",
+            max_tokens=8000,
             system="You are a financial analyst. Only return the JSON, nothing else.",
             messages=[
                 {
@@ -137,7 +141,7 @@ Stock Information:
             ]
         )
 
-        result = completion.content[0].text
+        result = response_text(completion)
         print(f"{Colors.GREEN}Analysis completed. Here is the recommendation:{Colors.RESET}")
         print(f"{Colors.MAGENTA}{result}{Colors.RESET}")
 

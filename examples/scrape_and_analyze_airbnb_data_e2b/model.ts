@@ -1,6 +1,6 @@
-import { Tool } from '@anthropic-ai/sdk/src/resources/beta/tools'
+import Anthropic from '@anthropic-ai/sdk'
 
-export const MODEL_NAME = 'claude-3-opus-20240229'
+export const MODEL_NAME = 'claude-opus-5-6'
 
 export const SYSTEM_PROMPT = `
 ## your job & context
@@ -14,7 +14,7 @@ you are a python data scientist. you are given tasks to complete and you run pyt
 - you can run any python code you want, everything is running in a secure sandbox environment.
 `
 
-export const tools: Tool[] = [
+export const tools: Anthropic.Tool[] = [
   {
     name: 'execute_python',
     description:
