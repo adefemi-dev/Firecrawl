@@ -2,12 +2,13 @@
     "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
     "low": true,
     "allowlist": [
-        // GHSA-v2v4-37r5-5v8g (ip-address):
-        // geoip-country 5.0.202607250106 still depends on ip-address 6.x; the
-        // non-affected line is a multi-major jump outside the upstream range.
+        // GHSA-r9w7-75q6-r884 (cron-parser):
+        // BullMQ 5.x requires cron-parser 4.9.0 and calls parseExpression, which
+        // cron-parser 5 removed. The fix needs BullMQ 6, a major upgrade.
+        // cron-parser only runs for repeatable jobs, and this API creates none.
         // Do not override across majors without compatibility approval.
-        // Owner: team-engineering-reviewers. Tracking: create internal ticket.
-        // Expires: 2026-08-03.
-        "GHSA-v2v4-37r5-5v8g"
+        // Owner: repository owner. Tracking: BullMQ 6 upgrade.
+        // Expires: 2027-03-31.
+        "GHSA-r9w7-75q6-r884"
     ]
 }
