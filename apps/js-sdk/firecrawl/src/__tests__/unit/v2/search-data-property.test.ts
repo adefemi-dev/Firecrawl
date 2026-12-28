@@ -1,7 +1,8 @@
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { search } from "../../../v2/methods/search";
 
 const fakeHttp = {
-  post: jest.fn(),
+  post: jest.fn<any>(),
 } as any;
 
 describe("SearchData .data helpful error", () => {

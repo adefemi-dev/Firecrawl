@@ -1,19 +1,11 @@
-import FirecrawlApp from '../../../index';
-import { describe, test, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import FirecrawlApp from '../../../v1';
+import { describe, test, expect, beforeEach } from '@jest/globals';
 
 describe('monitorJobStatus retry logic', () => {
   let app: FirecrawlApp;
-  let originalConsoleWarn: typeof console.warn;
   
   beforeEach(() => {
     app = new FirecrawlApp({ apiKey: 'test-key', apiUrl: 'https://test.com' });
-    originalConsoleWarn = console.warn;
-    console.warn = jest.fn();
-  });
-
-  afterEach(() => {
-    console.warn = originalConsoleWarn;
-    jest.clearAllMocks();
   });
 
   test('should retry on socket hang up error', async () => {
@@ -40,9 +32,6 @@ describe('monitorJobStatus retry logic', () => {
     
     expect(callCount).toBe(2);
     expect(result).toEqual(successResponse.data);
-    expect(console.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Network error during job status check (attempt 1/3): socket hang up')
-    );
   });
 
   test('should retry on ETIMEDOUT error', async () => {
@@ -75,26 +64,30 @@ describe('monitorJobStatus retry logic', () => {
     const socketHangUpError = new Error('socket hang up') as any;
     socketHangUpError.code = 'ECONNRESET';
     
+    let callCount = 0;
     app.getRequest = async function(url: string, headers: any) {
+      callCount++;
       throw socketHangUpError;
     };
 
     await expect(app.monitorJobStatus('test-id', {}, 1)).rejects.toThrow('socket hang up');
     
-    expect(console.warn).toHaveBeenCalledTimes(3);
+    expect(callCount).toBe(4); // the first request and 3 retries
   }, 15000);
 
   test('should not retry on non-retryable errors', async () => {
     const authError = new Error('Unauthorized') as any;
     authError.response = { status: 401, data: { error: 'Unauthorized' } };
     
+    let callCount = 0;
     app.getRequest = async function(url: string, headers: any) {
+      callCount++;
       throw authError;
     };
 
     await expect(app.monitorJobStatus('test-id', {}, 1)).rejects.toThrow('Unauthorized');
     
-    expect(console.warn).not.toHaveBeenCalled();
+    expect(callCount).toBe(1);
   });
 
   test('should retry on HTTP timeout status codes', async () => {
