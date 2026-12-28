@@ -19,10 +19,10 @@ async function chat(
 ): Promise<Execution | undefined> {
   console.log('Waiting for Claude...')
 
-  const msg = await anthropic.beta.tools.messages.create({
+  const msg = await anthropic.messages.create({
     model: MODEL_NAME,
     system: SYSTEM_PROMPT,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: [{ role: 'user', content: userMessage }],
     tools,
   })

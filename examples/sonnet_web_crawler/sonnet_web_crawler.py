@@ -26,6 +26,10 @@ anthropic_api_key = os.getenv("ANTHROPIC_API_KEY")
 app = FirecrawlApp(api_key=firecrawl_api_key)
 client = anthropic.Anthropic(api_key=anthropic_api_key)
 
+# Newer Claude models can return a thinking block before the answer, so pick the text by type.
+def response_text(message):
+    return next((block.text for block in message.content if block.type == "text"), "")
+
 # Find the page that most likely contains the objective
 def find_relevant_page_via_map(objective, url, app, client):
     try:
@@ -38,9 +42,8 @@ def find_relevant_page_via_map(objective, url, app, client):
 
         print(f"{Colors.YELLOW}Analyzing objective to determine optimal search parameter...{Colors.RESET}")
         completion = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
-            max_tokens=1000,
-            temperature=0,
+            model="claude-sonnet-5-6",
+            max_tokens=8000,
             system="You are an expert web crawler. Respond with the best search parameter.",
             messages=[
                 {
@@ -55,7 +58,7 @@ def find_relevant_page_via_map(objective, url, app, client):
             ]
         )
 
-        map_search_parameter = completion.content[0].text
+        map_search_parameter = response_text(completion)
         print(f"{Colors.GREEN}Optimal search parameter identified: {map_search_parameter}{Colors.RESET}")
 
         print(f"{Colors.YELLOW}Mapping website using the identified search parameter...{Colors.RESET}")
@@ -97,9 +100,8 @@ def find_objective_in_top_pages(map_website, objective, app, client):
             """
         
             completion = client.messages.create(
-                model="claude-3-5-sonnet-20241022",
-                max_tokens=1000,
-                temperature=0,
+                model="claude-sonnet-5-6",
+                max_tokens=8000,
                 system="You are an expert web crawler. Respond with the relevant information in JSON format.",
                 messages=[
                     {
@@ -114,7 +116,7 @@ def find_objective_in_top_pages(map_website, objective, app, client):
                 ]
             )
             
-            result = completion.content[0].text
+            result = response_text(completion)
             
             if result != "Objective not met":
                 print(f"{Colors.GREEN}Objective potentially fulfilled. Relevant information identified.{Colors.RESET}")

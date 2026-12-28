@@ -25,6 +25,10 @@ claude_api_key = os.getenv("ANTHROPIC_API_KEY")
 app = FirecrawlApp(api_key=firecrawl_api_key)
 client = anthropic.Anthropic(api_key=claude_api_key)
 
+# Newer Claude models can return a thinking block before the answer, so pick the text by type.
+def response_text(message):
+    return next((block.text for block in message.content if block.type == "text"), "")
+
 # Find the page that most likely contains the objective
 def find_relevant_page_via_map(objective, url, app, client):
     try:
@@ -37,8 +41,8 @@ def find_relevant_page_via_map(objective, url, app, client):
 
         print(f"{Colors.YELLOW}Analyzing objective to determine optimal search parameter...{Colors.RESET}")
         completion = client.messages.create(
-            model="claude-3-7-sonnet-20250219",
-            max_tokens=100,
+            model="claude-sonnet-5-6",
+            max_tokens=8000,
             messages=[
                 {
                     "role": "user",
@@ -47,7 +51,7 @@ def find_relevant_page_via_map(objective, url, app, client):
             ]
         )
 
-        map_search_parameter = completion.content[0].text
+        map_search_parameter = response_text(completion)
         print(f"{Colors.GREEN}Optimal search parameter identified: {map_search_parameter}{Colors.RESET}")
 
         print(f"{Colors.YELLOW}Mapping website using the identified search parameter...{Colors.RESET}")
@@ -108,8 +112,8 @@ def find_relevant_page_via_map(objective, url, app, client):
 
         print(f"{Colors.YELLOW}Ranking URLs by relevance to objective...{Colors.RESET}")
         completion = client.messages.create(
-            model="claude-3-7-sonnet-20250219",
-            max_tokens=1000,
+            model="claude-sonnet-5-6",
+            max_tokens=8000,
             messages=[
                 {
                     "role": "user", 
@@ -120,11 +124,11 @@ def find_relevant_page_via_map(objective, url, app, client):
 
         # Debug print to see Claude's raw response
         print(f"{Colors.MAGENTA}Debug - Claude's raw response:{Colors.RESET}")
-        print(f"{Colors.MAGENTA}{completion.content[0].text}{Colors.RESET}")
+        print(f"{Colors.MAGENTA}{response_text(completion)}{Colors.RESET}")
 
         try:
             # Try to clean the response by stripping any potential markdown or extra whitespace
-            cleaned_response = completion.content[0].text.strip()
+            cleaned_response = response_text(completion).strip()
             if cleaned_response.startswith("```json"):
                 cleaned_response = cleaned_response.split("```json")[1]
             if cleaned_response.endswith("```"):
@@ -198,12 +202,12 @@ def find_objective_in_top_pages(map_website, objective, app, client):
             """
         
             completion = client.messages.create(
-                model="claude-3-7-sonnet-20250219",
-                max_tokens=1500,
+                model="claude-sonnet-5-6",
+                max_tokens=8000,
                 messages=[{"role": "user", "content": check_prompt}]
             )
             
-            result = completion.content[0].text.strip()
+            result = response_text(completion).strip()
             
             # Clean up the response if it contains markdown formatting
             if result.startswith("```json"):
@@ -243,7 +247,7 @@ def main():
     map_website = find_relevant_page_via_map(objective, url, app, client)
     
     if map_website:
-        print(f"{Colors.GREEN}Relevant pages identified. Proceeding with detailed analysis using Claude 3.7...{Colors.RESET}")
+        print(f"{Colors.GREEN}Relevant pages identified. Proceeding with detailed analysis using Claude...{Colors.RESET}")
         # Find objective in top pages
         result = find_objective_in_top_pages(map_website, objective, app, client)
         
