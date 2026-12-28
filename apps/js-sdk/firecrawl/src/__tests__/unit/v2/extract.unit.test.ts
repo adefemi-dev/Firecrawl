@@ -1,10 +1,10 @@
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, jest, test } from "@jest/globals";
 import { startExtract } from "../../../v2/methods/extract";
 import type { WebhookConfig } from "../../../v2/types";
 
 describe("v2.extract unit", () => {
   test("startExtract forwards string webhook in request payload", async () => {
-    const post = jest.fn().mockResolvedValue({
+    const post = jest.fn<any>().mockResolvedValue({
       status: 200,
       data: { id: "extract-job" },
     });
@@ -23,7 +23,7 @@ describe("v2.extract unit", () => {
   });
 
   test("startExtract forwards object webhook in request payload", async () => {
-    const post = jest.fn().mockResolvedValue({
+    const post = jest.fn<any>().mockResolvedValue({
       status: 200,
       data: { id: "extract-job" },
     });

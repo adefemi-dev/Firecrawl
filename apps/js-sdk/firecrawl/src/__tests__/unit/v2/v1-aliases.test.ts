@@ -1,3 +1,4 @@
+import { describe, expect, it, jest } from "@jest/globals";
 import { FirecrawlClient } from "../../../v2/client";
 
 const ALIAS_MAP: Record<string, string> = {
@@ -22,7 +23,7 @@ describe("V1 deprecated aliases", () => {
   for (const [alias, target] of Object.entries(ALIAS_MAP)) {
     it(`${alias} delegates to ${target}`, async () => {
       const spy = jest
-        .spyOn(app, target as any)
+        .spyOn(app as any, target)
         .mockResolvedValue({ ok: true } as any);
       await (app as any)[alias]("https://example.com");
       expect(spy).toHaveBeenCalled();
