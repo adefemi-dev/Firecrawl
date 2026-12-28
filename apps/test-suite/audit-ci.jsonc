@@ -1,4 +1,14 @@
 {
     "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
-    "low": true
+    "low": true,
+    "allowlist": [
+        // GHSA-8cw4-87c7-c6xx (csv-parse):
+        // artillery, including the latest 2.0.34, requires csv-parse 4.x and calls
+        // its default export, which csv-parse 5 removed. This load-test project
+        // configures no CSV payload, so no CSV is ever parsed.
+        // Do not override across majors without compatibility approval.
+        // Owner: repository owner. Tracking: artillery release with csv-parse 7.
+        // Expires: 2027-03-31.
+        "GHSA-8cw4-87c7-c6xx"
+    ]
 }

@@ -1,5 +1,6 @@
 import { describe, test, expect } from "@jest/globals";
 import { z } from "zod";
+import { z as z3 } from "zod/v3";
 import {
   isZodSchema,
   zodSchemaToJsonSchema,
@@ -103,5 +104,19 @@ describe("zodSchemaToJson utility", () => {
 
     expect(isZodSchema(existingJsonSchema)).toBe(false);
     expect(zodSchemaToJsonSchema(existingJsonSchema)).toEqual(existingJsonSchema);
+  });
+
+  test.each([
+    ["Zod 4", z.object({ title: z.string().describe("Page title"), tags: z.array(z.string()).optional() })],
+    ["Zod 3", z3.object({ title: z3.string().describe("Page title"), tags: z3.array(z3.string()).optional() })],
+  ])("zodSchemaToJsonSchema keeps the fields of a %s schema", (_version, schema) => {
+    expect(zodSchemaToJsonSchema(schema)).toMatchObject({
+      type: "object",
+      properties: {
+        title: { type: "string", description: "Page title" },
+        tags: { type: "array", items: { type: "string" } },
+      },
+      required: ["title"],
+    });
   });
 });

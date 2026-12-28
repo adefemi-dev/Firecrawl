@@ -1,6 +1,22 @@
+import * as zod from "zod";
 import { zodToJsonSchema as zodToJsonSchemaLib } from "zod-to-json-schema";
 
-type SchemaConverter = (schema: unknown) => unknown;
+/** A Zod 3 schema, matched by shape so callers still on Zod 3 type-check. */
+export type ZodV3Schema = {
+  _def: unknown;
+  _output: unknown;
+  safeParse(data: unknown): unknown;
+};
+
+/** Any Zod schema the SDK accepts and converts to JSON Schema. */
+export type AnyZodSchema = zod.ZodTypeAny | ZodV3Schema;
+
+/** Output type of a Zod 4 or Zod 3 schema. */
+export type InferZodSchema<T> = T extends zod.ZodTypeAny
+  ? zod.infer<T>
+  : T extends { _output: infer O }
+    ? O
+    : unknown;
 
 export function isZodSchema(value: unknown): boolean {
   if (!value || typeof value !== "object") return false;
@@ -25,12 +41,9 @@ function tryZodV4Conversion(schema: unknown): Record<string, unknown> | null {
   if (!isZodV4Schema(schema)) return null;
 
   try {
-    const zodModule = (schema as Record<string, unknown>).constructor?.prototype?.constructor;
-    if (zodModule && typeof (zodModule as Record<string, unknown>).toJSONSchema === "function") {
-      return (zodModule as { toJSONSchema: SchemaConverter }).toJSONSchema(schema) as Record<string, unknown>;
-    }
+    return zod.toJSONSchema(schema as zod.ZodTypeAny, { target: "draft-07" }) as Record<string, unknown>;
   } catch {
-    // V4 conversion not available
+    // Not representable as JSON Schema
   }
 
   return null;
