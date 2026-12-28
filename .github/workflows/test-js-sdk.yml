@@ -7,9 +7,6 @@ on:
     paths:
       - apps/js-sdk/firecrawl/**
 
-env:
-  IDMUX_URL: ${{ secrets.IDMUX_URL }}
-
 jobs:
   test:
     name: Run tests
@@ -23,22 +20,16 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
           cache-dependency-path: './apps/js-sdk/firecrawl/pnpm-lock.yaml'
-      - name: Tailscale
-        uses: tailscale/github-action@306e68a486fd2350f2bfc3b19fcd143891a4a2d8 # v4
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-          use-cache: 'true'
       - name: Install dependencies
         run: pnpm install
         working-directory: ./apps/js-sdk/firecrawl
       - name: Build
         run: pnpm run build
         working-directory: ./apps/js-sdk/firecrawl
-      - name: Run tests
-        run: pnpm run test
+      # The end-to-end tests (`pnpm run test`) call a live API and need an API key.
+      - name: Run unit tests
+        run: pnpm run test:unit
         working-directory: ./apps/js-sdk/firecrawl
